@@ -422,7 +422,7 @@ function openFriendPanel(){
     b.onclick=()=>showFriend(fr); p.appendChild(b);
   });
   const s=document.createElement('button'); s.className='friendItem'; s.textContent='⚙️ Settings';
-  s.onclick=()=>{ p.classList.add('hidden'); const b=$('profileBox'); b.open=true; b.scrollIntoView({behavior:'smooth'}); };
+  s.onclick=()=>{ p.classList.add('hidden'); const b=$('settingsHome'); b.classList.toggle('hidden'); const c=$('customize'); if(c) c.open=true; b.scrollIntoView({behavior:'smooth'}); };
   p.appendChild(s);
   p.classList.remove('hidden');
 }
