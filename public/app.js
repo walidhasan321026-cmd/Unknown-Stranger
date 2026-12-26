@@ -43,7 +43,6 @@ function applyLang() {
   document.querySelectorAll('[data-i18n]').forEach(el => { const v = t()[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
   document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t()[el.dataset.i18nPh] || ''; });
   $('uiLang').value = $('uiLang2').value = state.uiLang;
-  renderIcebreakers();
 }
 function applyTheme(v) { document.body.dataset.theme = v === 'auto' ? '' : v; $('theme').value = $('theme2').value = v; }
 function show(view) {
@@ -145,7 +144,7 @@ function addMessage(id, text, mine) {
     row.appendChild(rb);
   }
   $('messages').appendChild(row); scrollMsgs();
-  state.lastActivity = Date.now(); $('quietPrompt').classList.add('hidden');
+  state.lastActivity = Date.now();
   return row;
 }
 function setReaction(row, emoji) {
@@ -156,36 +155,12 @@ function setReaction(row, emoji) {
   badge.textContent = emoji;
 }
 
-// ---- icebreakers & emoji ----
-function iceLang() { const v = $('chatLang').value; return ICE[v] ? v : (state.uiLang === 'bn' ? 'bn' : 'en'); }
-function renderIcebreakers() {
-  const box = $('icebreakers'); box.innerHTML = '';
-  ICE[iceLang()].slice(0, 4).forEach(q => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = q;
-    b.onclick = () => { $('msgInput').value = q; $('msgInput').focus(); }; // fills box, editable — never auto-sends
-    box.appendChild(b);
-  });
-}
-$('iceBtn').onclick = () => { renderIcebreakers(); $('icebreakers').classList.toggle('hidden'); };
+// ---- emoji ----
 EMOJIS.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e;
   b.onclick = () => { $('msgInput').value += e; $('emojiPicker').classList.add('hidden'); $('msgInput').focus(); };
   $('emojiPicker').appendChild(b); });
 $('emojiBtn').onclick = () => $('emojiPicker').classList.toggle('hidden');
 
-// quiet prompt: only after 2.5 minutes of real silence, rotating questions
-setInterval(() => {
-  if ($('chatView').classList.contains('hidden')) return;
-  if (Date.now() - state.lastActivity < 150000) return;
-  const box = $('quietPrompt'); if (!box.classList.contains('hidden')) return;
-  const qs = ICE[iceLang()]; const q = qs[state.quietIdx++ % qs.length];
-  box.innerHTML = '';
-  const p = document.createElement('div'); p.textContent = `${t().quiet} ${q}`; box.appendChild(p);
-  const use = document.createElement('button'); use.className = 'chip'; use.textContent = q;
-  use.onclick = () => { $('msgInput').value = q; box.classList.add('hidden'); state.lastActivity = Date.now(); };
-  const dis = document.createElement('button'); dis.className = 'ghost'; dis.textContent = t().dismiss;
-  dis.onclick = () => { box.classList.add('hidden'); state.lastActivity = Date.now(); };
-  box.append(use, dis); box.classList.remove('hidden');
-}, 10000);
 
 // ---- composer ----
 $('composer').onsubmit = e => {
@@ -250,8 +225,8 @@ function handle(m) {
       state.partner = m.partnerName; state.lastActivity = Date.now();
       $('partnerName').textContent = m.partnerName;
       $('sharedInfo').textContent = m.shared && m.shared.length ? t().shared(m.shared.join(', ')) : '';
-      $('messages').innerHTML = ''; $('icebreakers').classList.remove('hidden');
-      renderIcebreakers(); show('chatView'); addSystem(t().connected(m.partnerName));
+      $('messages').innerHTML = '';
+      show('chatView'); addSystem(t().connected(m.partnerName));
       beep(); flashTitle(); $('msgInput').focus();
       break;
     }
@@ -278,7 +253,7 @@ $('uiLang').onchange = $('uiLang2').onchange = e => { state.uiLang = e.target.va
 $('theme').onchange = $('theme2').onchange = e => { applyTheme(e.target.value); savePrefs(); };
 $('soundToggle').onchange = e => { $('soundToggle2').checked = e.target.checked; savePrefs(); };
 $('soundToggle2').onchange = e => { $('soundToggle').checked = e.target.checked; savePrefs(); };
-$('chatLang').onchange = () => { savePrefs(); renderIcebreakers(); };
+$('chatLang').onchange = () => { savePrefs(); };
 
 // init from saved prefs
 if (prefs.chatLang) $('chatLang').value = prefs.chatLang;
