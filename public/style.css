@@ -121,3 +121,12 @@ body.inChat .online{font-size:12px}
 
 .profileBtn{border:1px solid var(--border);background:var(--bubble-them);color:var(--text);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
 body.inChat .profileBtn{display:none}
+
+.topbar{position:relative}
+.profileBtn{margin-left:auto;font-size:19px;padding:6px 12px}
+#friendPanel{position:absolute;top:calc(100% + 6px);right:10px;width:min(300px,86vw);background:var(--bg,#fff);border:1px solid var(--border);border-radius:14px;padding:12px;box-shadow:0 12px 32px rgba(0,0,0,.18);z-index:60;display:flex;flex-direction:column;gap:8px}
+#friendPanel.hidden{display:none}
+.friendItem{text-align:left;border:1px solid var(--border);background:var(--bubble-them);color:var(--text);border-radius:10px;padding:9px 12px;cursor:pointer;font-size:14px}
+.histBox{max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;padding:4px}
+.histMsg{max-width:85%;padding:6px 10px;border-radius:12px;font-size:13px;background:var(--bubble-them)}
+.histMsg.mine{align-self:flex-end;background:var(--accent,#7c5cff);color:#fff}

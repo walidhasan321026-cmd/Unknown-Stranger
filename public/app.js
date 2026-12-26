@@ -177,7 +177,7 @@ $('composer').onsubmit = e => {
   e.preventDefault();
   const text = $('msgInput').value.trim(); if (!text) return;
   const id = crypto.randomUUID();
-  addMessage(id, text, true);
+  addMessage(id, text, true); window.__msgCount=(window.__msgCount||0)+1; if(window.__saveHist) __saveHist(text,true);
   send({ type: 'message', id, text });
   $('msgInput').value = ''; $('emojiPicker').classList.add('hidden');
   send({ type: 'typing', on: false });
@@ -231,7 +231,7 @@ function handle(m) {
     case 'paired': {
       clearInterval(state.queueTimer); clearInterval(state.rematchTimer);
       delete $('rematchBtn').dataset.waiting;
-      state.partner = m.partnerName; state.lastActivity = Date.now();
+      state.partner = m.partnerName; window.__msgCount=0; window.__curFriendCode=null; state.lastActivity = Date.now();
       $('partnerName').textContent = m.partnerName;
       $('sharedInfo').textContent = m.shared && m.shared.length ? t().shared(m.shared.join(', ')) : '';
       $('messages').innerHTML = '';
@@ -240,7 +240,7 @@ function handle(m) {
       break;
     }
     case 'message':
-      addMessage(m.id, m.text, false); send({ type: 'seen', id: m.id }); beep(); flashTitle(); break;
+      addMessage(m.id, m.text, false); window.__msgCount=(window.__msgCount||0)+1; if(window.__saveHist) __saveHist(m.text,false); send({ type: 'seen', id: m.id }); beep(); flashTitle(); break;
     case 'delivered': { const r = document.querySelector(`.msgRow[data-id="${m.id}"] .tick`);
       if (r) r.textContent = '✓✓ ' + t().sent; break; }
     case 'seen': { const r = document.querySelector(`.msgRow[data-id="${m.id}"] .tick`);
@@ -383,6 +383,8 @@ function renderFriends(){
 renderFriends();
 let pendingFriendCode=null;
 $('friendBtn').onclick=()=>{
+  const n=window.__msgCount||0;
+  if(n<20){ toast('Chat at least 20 messages to add a friend ('+n+'/20)'); return; }
   pendingFriendCode=crypto.randomUUID().slice(0,18);
   send({type:'friend_request',code:pendingFriendCode});
   toast('Friend request sent 🤝');
@@ -404,4 +406,47 @@ handle = function(m){
 
 setInterval(()=>{ const a=$('myName'),b=$('profileName'); if(a&&b) b.textContent=a.textContent; },1000);
 
-$('profileBtn').onclick=()=>{ const b=$('profileBox'); b.open=!b.open; if(b.open){ renderFriends(); b.scrollIntoView({behavior:'smooth',block:'start'}); } };
+// ---- friend panel (top-right icon) + history ----
+window.__saveHist=(text,mine)=>{
+  const code=window.__curFriendCode; if(!code) return;
+  try{ const k='us-hist-'+code; const a=JSON.parse(localStorage.getItem(k)||'[]');
+    a.push({text,mine,t:Date.now()}); localStorage.setItem(k,JSON.stringify(a.slice(-200))); }catch{}
+};
+function openFriendPanel(){
+  const p=$('friendPanel'); const f=getFriends();
+  p.innerHTML='<strong>🤝 Friends</strong>';
+  if(!f.length){ const d=document.createElement('div'); d.className='hint';
+    d.textContent='No friends yet. Chat 20+ messages, then tap Add Friend.'; p.appendChild(d); }
+  f.forEach(fr=>{
+    const b=document.createElement('button'); b.className='friendItem'; b.textContent='🤝 '+fr.name;
+    b.onclick=()=>showFriend(fr); p.appendChild(b);
+  });
+  const s=document.createElement('button'); s.className='friendItem'; s.textContent='⚙️ Settings';
+  s.onclick=()=>{ p.classList.add('hidden'); const b=$('profileBox'); b.open=true; b.scrollIntoView({behavior:'smooth'}); };
+  p.appendChild(s);
+  p.classList.remove('hidden');
+}
+function showFriend(fr){
+  const p=$('friendPanel');
+  let hist=[]; try{ hist=JSON.parse(localStorage.getItem('us-hist-'+fr.code)||'[]'); }catch{}
+  p.innerHTML='';
+  const title=document.createElement('strong'); title.textContent='🤝 '+fr.name; p.appendChild(title);
+  const box=document.createElement('div'); box.className='histBox';
+  if(!hist.length) box.innerHTML='<div class="hint">No saved chat history yet.</div>';
+  hist.forEach(m=>{ const d=document.createElement('div');
+    d.className='histMsg '+(m.mine?'mine':'theirs'); d.textContent=m.text; box.appendChild(d); });
+  p.appendChild(box);
+  const chat=document.createElement('button'); chat.className='primary'; chat.textContent='▶ New chat';
+  chat.onclick=()=>{ p.classList.add('hidden'); window.__curFriendCode=fr.code;
+    show('queueView'); $('queueInfo').textContent='Waiting for '+fr.name+'… (they must tap Chat too)';
+    send({type:'find_friend',code:fr.code}); };
+  const back=document.createElement('button'); back.className='chip'; back.textContent='← Friends';
+  back.onclick=openFriendPanel;
+  p.append(chat,back);
+}
+$('profileBtn').onclick=e=>{ e.stopPropagation();
+  const p=$('friendPanel'); if(p.classList.contains('hidden')) openFriendPanel(); else p.classList.add('hidden'); };
+document.addEventListener('click',e=>{ const p=$('friendPanel');
+  if(!p.classList.contains('hidden') && !p.contains(e.target)) p.classList.add('hidden'); });
+// when friend accepted, start saving history for that friend
+const _sf=saveFriend; saveFriend=function(code,name){ _sf(code,name); window.__curFriendCode=code; };
