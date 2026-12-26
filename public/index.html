@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unknown Stranger — Anonymous Chat</title>
 <meta name="description" content="Chat anonymously with a stranger. No sign-up. Developed by Walid Hasan.">
-<link rel="stylesheet" href="style.css?v=12">
+<link rel="stylesheet" href="style.css?v=13">
 </head>
 <body>
 <header class="topbar">
@@ -31,6 +31,9 @@
       <div id="interests" class="chips"></div>
     </div>
 
+    <details id="profileBox" open>
+      <summary>👤 Profile</summary>
+      <p class="you"><span data-i18n="youAre">You are</span> <strong id="profileName">…</strong></p>
     <div class="friendsCard">
       <strong>🤝 Friends</strong>
       <div id="friendsList" class="hint">No friends yet. Chat with someone and tap Add Friend.</div>
@@ -52,6 +55,7 @@
           <option value="dark" data-i18n="dark">Dark</option></select></label>
       <label class="check"><input type="checkbox" id="soundToggle" checked>
         <span data-i18n="sound">Sound on new message</span></label>
+    </details>
     </details>
     <div class="cards">
       <div class="card">🔒 <strong data-i18n="card1t">Private</strong><span data-i18n="card1">Chats are not saved. Don't share personal info.</span></div>
@@ -143,6 +147,6 @@
 </div></div>
 <div id="toast" class="hidden"></div>
 <footer>Unknown Stranger · Developed by Walid Hasan</footer>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

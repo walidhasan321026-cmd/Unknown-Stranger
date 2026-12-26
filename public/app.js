@@ -401,3 +401,5 @@ handle = function(m){
   if(m.type==='friend_decline'){ toast('Friend request declined'); return; }
   _handle2(m);
 };
+
+setInterval(()=>{ const a=$('myName'),b=$('profileName'); if(a&&b) b.textContent=a.textContent; },1000);

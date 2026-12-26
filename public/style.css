@@ -115,3 +115,6 @@ body.inChat .online{font-size:12px}
 
 .friendsCard{border:1px solid var(--border);border-radius:14px;padding:14px;margin:14px 0;background:var(--bubble-them)}
 .friendsCard strong{display:block;margin-bottom:6px}
+
+#profileBox{border:1px solid var(--border);border-radius:14px;padding:14px;margin:14px 0}
+#profileBox>summary{font-weight:700;font-size:17px;cursor:pointer}
