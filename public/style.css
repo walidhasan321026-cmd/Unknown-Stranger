@@ -76,3 +76,9 @@ footer{padding:10px}
 .agree a{color:var(--brand)}
 button:disabled{opacity:.45;cursor:not-allowed}
 .policyText{text-align:left;max-height:60vh;overflow-y:auto;font-size:14px;line-height:1.55;white-space:pre-wrap}
+
+:root{--vvh:100dvh}
+body{min-height:var(--vvh)}
+#chatView{height:calc(var(--vvh) - 57px);max-height:calc(var(--vvh) - 57px)}
+#messages{overflow-y:auto;-webkit-overflow-scrolling:touch}
+#composer{position:sticky;bottom:0;background:var(--card);padding:8px 0}

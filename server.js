@@ -158,7 +158,17 @@ wss.on('connection', (ws, req) => {
         if (p && emoji) send(p, { type: 'reaction', id: String(m.id || '').slice(0, 64), emoji });
         break;
       }
-      case 'next': case 'end': endChat(c, m.type); break;
+      case 'next': {
+        const p = endChat(c, 'next');
+        if (p && p.ws.readyState === WebSocket.OPEN) {
+          // Both leave and immediately search for a new stranger.
+          dequeue(p); p.status = 'waiting'; p.queueSince = Date.now(); queue.push(p.id);
+          send(p, { type: 'partner_next' });
+          tryMatch();
+        }
+        break;
+      }
+      case 'end': endChat(c, m.type); break;
       case 'report': case 'block': {
         const p = partner();
         if (p) {

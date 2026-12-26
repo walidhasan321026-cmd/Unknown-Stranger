@@ -247,6 +247,7 @@ function handle(m) {
       if (r) r.textContent = '✓✓ ' + t().seen; break; }
     case 'typing': $('typingInfo').classList.toggle('hidden', !m.on); break;
     case 'reaction': setReaction(document.querySelector(`.msgRow[data-id="${m.id}"]`), m.emoji); break;
+    case 'partner_next': toast(t().partnerLeft); startSearch(false); break;
     case 'partner_left': if (!state.endedByMe) showEnded(t().partnerLeft); state.endedByMe = false; break;
     case 'report_ack': toast(m.kind === 'block' ? t().blocked : t().reported); break;
     case 'rematch_request': toast(t().rematchReq); $('rematchInfo').textContent = t().rematchReq; break;
@@ -269,3 +270,17 @@ if (prefs.chatLang) $('chatLang').value = prefs.chatLang;
 if (prefs.sound === false) $('soundToggle').checked = $('soundToggle2').checked = false;
 if (state.interests.size) $('topicsBtn').click();
 applyTheme(prefs.theme || 'auto'); applyLang(); renderInterests(); connect();
+
+// Keep latest messages visible when the mobile keyboard opens/closes.
+function fitViewport() {
+  const vv = window.visualViewport;
+  if (vv) document.documentElement.style.setProperty('--vvh', vv.height + 'px');
+  scrollMsgs();
+}
+if (window.visualViewport) {
+  window.visualViewport.addEventListener('resize', fitViewport);
+  window.visualViewport.addEventListener('scroll', fitViewport);
+}
+window.addEventListener('resize', fitViewport);
+$('msgInput').addEventListener('focus', () => setTimeout(fitViewport, 300));
+fitViewport();
