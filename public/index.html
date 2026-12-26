@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unknown Stranger — Anonymous Chat</title>
 <meta name="description" content="Chat anonymously with a stranger. No sign-up. Developed by Walid Hasan.">
-<link rel="stylesheet" href="style.css?v=5">
+<link rel="stylesheet" href="style.css?v=6">
 </head>
 <body>
 <header class="topbar">
@@ -55,7 +55,20 @@
       <div class="card">⚡ <strong data-i18n="card2t">Fast</strong><span data-i18n="card2">Pairing usually takes a few seconds.</span></div>
       <div class="card">🛡️ <strong data-i18n="card3t">Safe</strong><span data-i18n="card3">Report or block anyone, anytime.</span></div>
     </div>
-    <button id="startBtn" class="primary big" data-i18n="start">▶ Start chatting</button>
+    <div class="rules">
+      <div class="rule"><span class="ruleTag">18+</span><span data-i18n="ruleAge">You must be 18 or older to use this site.</span></div>
+      <div class="rule"><span class="ruleTag" data-i18n="ruleRespectT">Respect</span><span data-i18n="ruleRespect">Be kind. No harassment, threats or bullying.</span></div>
+      <div class="rule"><span class="ruleTag" data-i18n="ruleCleanT">Clean</span><span data-i18n="ruleClean">No sexual content. Do not ask for or send it.</span></div>
+      <div class="rule"><span class="ruleTag" data-i18n="rulePrivateT">Private</span><span data-i18n="rulePrivate">Never share your phone number, address or social media.</span></div>
+      <div class="rule"><span class="ruleTag" data-i18n="ruleAdsT">No ads</span><span data-i18n="ruleAds">No promoting, selling, scams or anything illegal.</span></div>
+      <div class="rule"><span class="ruleTag" data-i18n="ruleReportT">Report</span><span data-i18n="ruleReport">Report or block anyone who breaks these rules.</span></div>
+    </div>
+    <p class="hint" data-i18n="chatsDeleted">Chats are deleted when they end. We do not save your conversations.</p>
+    <label class="agree"><input type="checkbox" id="ageAgree">
+      <span><span data-i18n="agreeText">I am 18 or older and I agree to the rules,</span>
+      <a href="#" id="termsLink" data-i18n="terms">Terms</a> <span data-i18n="andWord">and</span>
+      <a href="#" id="privacyLink" data-i18n="privacy">Privacy Policy</a>.</span></label>
+    <button id="startBtn" disabled class="primary big" data-i18n="start">▶ Start chatting</button>
   </section>
 
   <!-- QUEUE -->
@@ -124,6 +137,6 @@
 </div></div>
 <div id="toast" class="hidden"></div>
 <footer>Unknown Stranger · Developed by Walid Hasan</footer>
-<script src="app.js?v=5"></script>
+<script src="app.js?v=6"></script>
 </body>
 </html>
