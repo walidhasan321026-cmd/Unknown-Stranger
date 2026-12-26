@@ -28,7 +28,8 @@ const CHAT_LANGS = ['any','bn','en','banglish'];
 const clients = new Map();      // id -> client
 const queue = [];               // ids waiting, FIFO
 const sessionNames = new Map(); // sessionId -> stable visit name
-const reports = [];             // in-memory only; wire to a DB/log for production moderation
+const reports = [];
+const friendQueue = new Map(); // friendCode -> client id waiting for that friend             // in-memory only; wire to a DB/log for production moderation
 let onlineTimer = null;
 
 function nameFor(sessionId) {
@@ -135,7 +136,7 @@ wss.on('connection', (ws, req) => {
         queue.push(c.id); tryMatch();
         break;
       }
-      case 'cancel': dequeue(c); if (c.status === 'waiting') c.status = 'idle'; break;
+      case 'cancel': dequeue(c); for (const [k,v] of friendQueue) if (v===c.id) friendQueue.delete(k); if (c.status === 'waiting') c.status = 'idle'; break;
       case 'message': {
         const p = partner(); const text = String(m.text || '').trim().slice(0, 1000);
         if (!p || !text) return;
@@ -185,6 +186,24 @@ wss.on('connection', (ws, req) => {
         if (!p || p.rematchWith !== c.id) return send(c, { type: 'rematch_expired' });
         c.rematch = true; send(p, { type: 'rematch_request' });
         if (p.rematch) { clearTimeout(c.rematchTimer); c.rematchWith = p.rematchWith = null; pair(c, p); }
+        break;
+      }
+      case 'friend_request': case 'friend_accept': case 'friend_decline': {
+        const p = partner(); if (p) send(p, { type: m.type, code: m.code || null });
+        break;
+      }
+      case 'find_friend': {
+        if (!c.sessionId || c.status === 'chatting') return;
+        const code = String(m.code || '').slice(0, 32); if (!code) return;
+        dequeue(c); c.status = 'waiting'; c.queueSince = Date.now();
+        const otherId = friendQueue.get(code);
+        const other = otherId && clients.get(otherId);
+        if (other && other.id !== c.id && other.status === 'waiting') {
+          friendQueue.delete(code); dequeue(other); pair(c, other);
+        } else {
+          friendQueue.set(code, c.id);
+          send(c, { type: 'queue', position: 1, online: clients.size });
+        }
         break;
       }
       case 'call_request': case 'call_accept': case 'call_decline': case 'call_end': case 'rtc': {

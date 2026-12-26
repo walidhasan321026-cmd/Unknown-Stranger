@@ -192,7 +192,6 @@ $('msgInput').addEventListener('input', () => {
 // ---- chat controls ----
 function leave(kind) { state.endedByMe = true; send({ type: kind }); showEnded(t().youEnded); }
 $('nextBtn').onclick = () => confirmBox(t().confirmNext, () => { state.endedByMe = true; send({ type: 'next' }); startSearch(false); });
-$('endBtn').onclick = () => confirmBox(t().confirmEnd, () => leave('end'));
 $('safetyBtn').onclick = (e) => { e.stopPropagation(); $('safetyMenu').classList.toggle('hidden'); };
 document.addEventListener('click', () => $('safetyMenu').classList.add('hidden'));
 $('reportBtn').onclick = () => confirmBox(t().confirmReport, () => leave('report'));
@@ -360,4 +359,45 @@ handle = function(m) {
   if (['call_request','call_accept','call_decline','call_end','rtc'].includes(m.type)) { handleCall(m); return; }
   if (['partner_left','partner_next'].includes(m.type) && callState!=='idle') endCall(false);
   _handle(m);
+};
+
+// ---- friends (mutual consent) ----
+function getFriends(){ try{return JSON.parse(localStorage.getItem('us-friends')||'[]');}catch{return[];} }
+function saveFriend(code,name){
+  const f=getFriends(); if(!f.find(x=>x.code===code)){ f.push({code,name}); localStorage.setItem('us-friends',JSON.stringify(f)); }
+  renderFriends();
+}
+function renderFriends(){
+  const box=$('friendsList'); if(!box) return; const f=getFriends();
+  if(!f.length){ box.textContent='No friends yet. Chat with someone and tap Add Friend.'; return; }
+  box.innerHTML='';
+  f.forEach(fr=>{
+    const row=document.createElement('div'); row.style.cssText='display:flex;justify-content:space-between;align-items:center;margin:8px 0';
+    const nm=document.createElement('span'); nm.textContent='🤝 '+fr.name;
+    const btn=document.createElement('button'); btn.className='chip'; btn.textContent='Chat';
+    btn.onclick=()=>{ show('queueView'); $('queueInfo').textContent='Waiting for '+fr.name+'… (they must tap Chat too)';
+      send({type:'find_friend',code:fr.code}); };
+    row.append(nm,btn); box.appendChild(row);
+  });
+}
+renderFriends();
+let pendingFriendCode=null;
+$('friendBtn').onclick=()=>{
+  pendingFriendCode=crypto.randomUUID().slice(0,18);
+  send({type:'friend_request',code:pendingFriendCode});
+  toast('Friend request sent 🤝');
+};
+const _handle2 = handle;
+handle = function(m){
+  if(m.type==='friend_request'){
+    callBar(`🤝 ${state.partner||''} wants to be friends
+      <button id="acceptFriend" class="primary">Accept</button>
+      <button id="declineFriend" class="danger">Decline</button>`);
+    $('acceptFriend').onclick=()=>{ saveFriend(m.code,state.partner||'Friend'); send({type:'friend_accept',code:m.code}); callBar(''); toast('You are now friends 🤝'); };
+    $('declineFriend').onclick=()=>{ send({type:'friend_decline'}); callBar(''); };
+    return;
+  }
+  if(m.type==='friend_accept'){ saveFriend(m.code||pendingFriendCode,state.partner||'Friend'); toast('You are now friends 🤝'); return; }
+  if(m.type==='friend_decline'){ toast('Friend request declined'); return; }
+  _handle2(m);
 };
