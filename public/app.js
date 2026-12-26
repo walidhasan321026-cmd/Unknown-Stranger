@@ -442,7 +442,13 @@ function showFriend(fr){
     send({type:'find_friend',code:fr.code}); };
   const back=document.createElement('button'); back.className='chip'; back.textContent='← Friends';
   back.onclick=openFriendPanel;
-  p.append(chat,back);
+  const del=document.createElement('button'); del.className='danger'; del.textContent='🗑 Delete chat history';
+  del.onclick=()=>{ localStorage.removeItem('us-hist-'+fr.code); toast('Chat history deleted'); showFriend(fr); };
+  const unf=document.createElement('button'); unf.className='chip'; unf.textContent='Remove friend';
+  unf.onclick=()=>{ const f=getFriends().filter(x=>x.code!==fr.code);
+    localStorage.setItem('us-friends',JSON.stringify(f)); localStorage.removeItem('us-hist-'+fr.code);
+    toast('Friend removed'); openFriendPanel(); };
+  p.append(chat,del,unf,back);
 }
 $('profileBtn').onclick=e=>{ e.stopPropagation();
   const p=$('friendPanel'); if(p.classList.contains('hidden')) openFriendPanel(); else p.classList.add('hidden'); };
