@@ -82,3 +82,15 @@ body{min-height:var(--vvh)}
 #chatView{height:calc(var(--vvh) - 57px);max-height:calc(var(--vvh) - 57px)}
 #messages{overflow-y:auto;-webkit-overflow-scrolling:touch}
 #composer{position:sticky;bottom:0;background:var(--card);padding:8px 0}
+
+/* App-like fixed layout (WhatsApp style): only messages scroll */
+html,body{height:var(--vvh);overflow:hidden}
+body{display:flex;flex-direction:column}
+.topbar{flex:none}
+main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+#chatView{height:100%;max-height:none;display:flex;flex-direction:column;overflow:hidden}
+#chatView.hidden{display:none!important}
+.chatHead{flex:none}
+#messages{flex:1;min-height:0;overflow-y:auto}
+#composer{flex:none;position:static}
+footer{display:none}
