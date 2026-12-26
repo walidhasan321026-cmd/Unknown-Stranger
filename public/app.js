@@ -1,0 +1,285 @@
+'use strict';
+/* Unknown Stranger frontend. Developed by Walid Hasan. */
+const $ = id => document.getElementById(id);
+const INTERESTS = ['Movies','Sports','Study','Tech','Travel','Food','Books','Games','Music'];
+const EMOJIS = '😀 😂 😍 😊 😎 🤔 😅 🙏 👍 👎 ❤️ 🔥 🎉 😢 😮 😴 🤝 👀 💯 ✨ 🌙 ☕ 🍔 ⚽ 🎬 📚 🎮 🎵'.split(' ');
+const REACTIONS = ['❤️','😂','👍','😮','😢','🔥'];
+const ICE = {
+  en: ['What made you smile today?','Tea or coffee?','Which movie can you watch again and again?','What is your favourite food?','If you could travel anywhere tomorrow, where?','What song is stuck in your head?','Cats or dogs?','What are you learning these days?'],
+  bn: ['আজ কোন জিনিসটা তোমাকে হাসিয়েছে?','চা নাকি কফি?','কোন সিনেমা বারবার দেখতে পারো?','তোমার প্রিয় খাবার কী?','কাল কোথাও ঘুরতে যেতে পারলে কোথায় যাবে?','মাথায় কোন গানটা ঘুরছে?','বিড়াল নাকি কুকুর?','এদিন কী শিখছো?'],
+  banglish: ['Ajke kon jinish ta tomake hasiyeche?','Cha naki coffee?','Kon movie bar bar dekhte paro?','Tomar priyo khabar ki?','Kal kothao ghurte jete parle kothay jabe?','Mathay kon gan ta ghurche?','Biral naki kukur?','Eidin ki shikhcho?']
+};
+const T = {
+  en: {online:'online',tagline:'Talk to a stranger. Stay anonymous.',noSignup:'No account, no sign-up, no personal info — just chat.',youAre:'You are',nameHint:'(this name stays the same for your whole visit)',justChat:'💬 Just chat · Anything',pickTopics:'🎯 Pick topics (optional)',pickUpTo:'Pick up to 5 topics',customize:'⚙️ Customize',chatLang:'Chat language',anyLang:'Any language',uiLang:'App language',theme:'Theme',auto:'Auto',light:'Light',dark:'Dark',sound:'Sound on new message',card1t:'Private',card1:"Chats are not saved. Don't share personal info.",card2t:'Fast',card2:'Pairing usually takes a few seconds.',card3t:'Safe',card3:'Report or block anyone, anytime.',start:'▶ Start chatting',finding:'Finding someone for you…',chatAnyone:'Chat with anyone instead',cancel:'✕ Cancel',typing:'typing…',report:'🚩 Report',block:'⛔ Block',next:'⏭ Next',end:'✕ End',typeMsg:'Type a message…',send:'Send',rateChat:'How was that chat?',newChat:'▶ New chat',home:'🏠 Home',
+    queuePos:(p,o)=>`Position in queue: ${p} · ${o} online`,waited:s=>`Waiting ${s}s — hang on, someone will join soon.`,longWait:'Taking longer than usual. Try “Chat with anyone” for a faster match.',busy:'Lots of people online — matching may take a little longer.',
+    connected:n=>`You are now chatting with ${n}. Say hi! 👋`,shared:s=>` · Shared: ${s}`,sent:'Sent',seen:'Seen',
+    confirmNext:'Leave this chat and find someone new?',confirmEnd:'End this chat?',confirmReport:'Report this person and end the chat?',confirmBlock:'Block this person? You will not be matched with them again.',yes:'Yes',no:'No',
+    youEnded:'You ended the chat.',partnerLeft:'Your partner left the chat.',reported:'Thanks — report received.',blocked:'Blocked. You will not meet them again.',
+    rematch:'🔁 Chat again with them',rematchWait:s=>`Waiting for them to accept… (${s}s)`,rematchReq:'They want to chat again! Tap “Chat again”.',rematchGone:'Rematch time is over — start a new chat.',rematchIn:s=>`Rematch available for ${s}s`,
+    thanksRating:'Thanks for rating! ⭐',quiet:'Quiet in here — try one of these:',dismiss:'Dismiss',rateLimit:'Slow down a little 🙂',reconnecting:'Connection lost — reconnecting…'},
+  bn: {online:'অনলাইন',tagline:'অপরিচিতের সঙ্গে কথা বলো, পরিচয় গোপন রেখে।',noSignup:'অ্যাকাউন্ট নেই, সাইন-আপ নেই, ব্যক্তিগত তথ্য নেই — শুধু চ্যাট।',youAre:'তুমি হলে',nameHint:'(পুরো ভিজিটে এই নামটাই থাকবে)',justChat:'💬 শুধু চ্যাট · যেকোনো বিষয়',pickTopics:'🎯 বিষয় বেছে নাও (ঐচ্ছিক)',pickUpTo:'সর্বোচ্চ ৫টা বিষয় বেছে নাও',customize:'⚙️ সাজিয়ে নাও',chatLang:'চ্যাটের ভাষা',anyLang:'যেকোনো ভাষা',uiLang:'অ্যাপের ভাষা',theme:'থিম',auto:'অটো',light:'হালকা',dark:'গাঢ়',sound:'নতুন মেসেজে শব্দ',card1t:'গোপনীয়',card1:'চ্যাট সংরক্ষণ করা হয় না। ব্যক্তিগত তথ্য দিও না।',card2t:'দ্রুত',card2:'সাধারণত কয়েক সেকেন্ডেই পেয়ার হয়।',card3t:'নিরাপদ',card3:'যেকোনো সময় রিপোর্ট বা ব্লক করো।',start:'▶ চ্যাট শুরু করো',finding:'তোমার জন্য কাউকে খুঁজছি…',chatAnyone:'বরং যেকোনো কারো সঙ্গে চ্যাট করো',cancel:'✕ বাতিল',typing:'লিখছে…',report:'🚩 রিপোর্ট',block:'⛔ ব্লক',next:'⏭ পরের জন',end:'✕ শেষ',typeMsg:'মেসেজ লেখো…',send:'পাঠাও',rateChat:'চ্যাটটা কেমন ছিল?',newChat:'▶ নতুন চ্যাট',home:'🏠 হোম',
+    queuePos:(p,o)=>`কিউতে অবস্থান: ${p} · ${o} জন অনলাইন`,waited:s=>`${s} সেকেন্ড অপেক্ষা — একটু ধৈর্য ধরো, কেউ একজন আসবে।`,longWait:'স্বাভাবিকের চেয়ে বেশি সময় লাগছে। দ্রুত পেতে “যেকোনো কারো সঙ্গে” চাপো।',busy:'অনেক মানুষ অনলাইনে — পেয়ার হতে একটু বেশি সময় লাগতে পারে।',
+    connected:n=>`এখন ${n}-এর সঙ্গে চ্যাট করছো। হাই বলো! 👋`,shared:s=>` · মিল: ${s}`,sent:'পাঠানো হয়েছে',seen:'দেখেছে',
+    confirmNext:'এই চ্যাট ছেড়ে নতুন কাউকে খুঁজবে?',confirmEnd:'এই চ্যাট শেষ করবে?',confirmReport:'এই ব্যক্তিকে রিপোর্ট করে চ্যাট শেষ করবে?',confirmBlock:'এই ব্যক্তিকে ব্লক করবে? আর কখনো তার সঙ্গে পেয়ার হবে না।',yes:'হ্যাঁ',no:'না',
+    youEnded:'তুমিই চ্যাট শেষ করেছো।',partnerLeft:'তোমার পার্টনার চ্যাট ছেড়ে গেছে।',reported:'ধন্যবাদ — রিপোর্ট পেয়েছি।',blocked:'ব্লক করা হয়েছে। আর দেখা হবে না।',
+    rematch:'🔁 আবার তার সঙ্গেই চ্যাট',rematchWait:s=>`তার সম্মতির অপেক্ষা… (${s} সেকেন্ড)`,rematchReq:'সে আবার চ্যাট করতে চায়! “আবার চ্যাট” চাপো।',rematchGone:'Rematch-এর সময় শেষ — নতুন চ্যাট শুরু করো।',rematchIn:s=>`Rematch করা যাবে আরও ${s} সেকেন্ড`,
+    thanksRating:'রেটিং দেওয়ার জন্য ধন্যবাদ! ⭐',quiet:'চুপচাপ লাগছে — একটা চেষ্টা করো:',dismiss:'বন্ধ করো',rateLimit:'একটু ধীরে 🙂',reconnecting:'সংযোগ ছিন্ন — আবার যুক্ত হচ্ছি…'}
+};
+const prefs = JSON.parse(localStorage.getItem('us-prefs') || '{}');
+const state = { uiLang: prefs.uiLang || 'en', interests: new Set(prefs.interests || []),
+  partner: null, lastActivity: Date.now(), quietIdx: 0, endedByMe: false,
+  queueTimer: null, rematchTimer: null, typingTimer: null, online: 0 };
+const t = () => T[state.uiLang];
+let sessionId = sessionStorage.getItem('us-session');
+if (!sessionId) { sessionId = crypto.randomUUID(); sessionStorage.setItem('us-session', sessionId); }
+
+function savePrefs() {
+  localStorage.setItem('us-prefs', JSON.stringify({
+    uiLang: state.uiLang, interests: [...state.interests],
+    chatLang: $('chatLang').value, theme: $('theme').value, sound: $('soundToggle').checked }));
+}
+function applyLang() {
+  document.documentElement.lang = state.uiLang;
+  document.querySelectorAll('[data-i18n]').forEach(el => { const v = t()[el.dataset.i18n]; if (typeof v === 'string') el.textContent = v; });
+  document.querySelectorAll('[data-i18n-ph]').forEach(el => { el.placeholder = t()[el.dataset.i18nPh] || ''; });
+  $('uiLang').value = $('uiLang2').value = state.uiLang;
+  renderIcebreakers();
+}
+function applyTheme(v) { document.body.dataset.theme = v === 'auto' ? '' : v; $('theme').value = $('theme2').value = v; }
+function show(view) {
+  ['homeView','queueView','chatView','endedView'].forEach(id => $(id).classList.toggle('hidden', id !== view));
+}
+function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
+  clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200); }
+function beep() {
+  if (!$('soundToggle').checked) return;
+  try { const ctx = beep.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.frequency.value = 880; g.gain.value = 0.06; o.connect(g).connect(ctx.destination);
+    o.start(); o.stop(ctx.currentTime + 0.12); } catch {}
+}
+function flashTitle() {
+  if (!document.hidden) return;
+  const orig = document.title; let on = false;
+  const iv = setInterval(() => { document.title = (on = !on) ? '💬 New message!' : orig;
+    if (!document.hidden) { clearInterval(iv); document.title = orig; } }, 900);
+}
+let modalCb = null;
+function confirmBox(text, cb) {
+  $('modalText').textContent = text; $('modalYes').textContent = t().yes; $('modalNo').textContent = t().no;
+  $('modal').classList.remove('hidden'); modalCb = cb;
+}
+$('modalYes').onclick = () => { $('modal').classList.add('hidden'); modalCb && modalCb(); };
+$('modalNo').onclick = () => $('modal').classList.add('hidden');
+
+// ---- interests ----
+function renderInterests() {
+  const box = $('interests'); box.innerHTML = '';
+  INTERESTS.forEach(name => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip';
+    b.textContent = name; b.classList.toggle('active', state.interests.has(name));
+    b.onclick = () => {
+      if (state.interests.has(name)) state.interests.delete(name);
+      else if (state.interests.size < 5) state.interests.add(name);
+      else return toast('Max 5');
+      savePrefs(); renderInterests();
+    };
+    box.appendChild(b);
+  });
+  $('interestCount').textContent = `${state.interests.size}/5`;
+}
+$('justChatBtn').onclick = () => { state.interests.clear(); savePrefs(); renderInterests();
+  $('interestBox').classList.add('hidden'); $('justChatBtn').classList.add('active'); $('topicsBtn').classList.remove('active'); };
+$('topicsBtn').onclick = () => { $('interestBox').classList.remove('hidden');
+  $('topicsBtn').classList.add('active'); $('justChatBtn').classList.remove('active'); };
+
+// ---- websocket ----
+let ws;
+function connect() {
+  ws = new WebSocket(`${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}`);
+  ws.onopen = () => send({ type: 'hello', sessionId });
+  ws.onmessage = e => handle(JSON.parse(e.data));
+  ws.onclose = () => { toast(t().reconnecting); setTimeout(connect, 1500); };
+}
+const send = obj => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(obj)); };
+
+function startSearch(anyone) {
+  savePrefs(); show('queueView');
+  $('anyoneBtn').classList.add('hidden'); $('queueInfo').textContent = ''; $('queueWait').textContent = '';
+  const started = Date.now(); clearInterval(state.queueTimer);
+  state.queueTimer = setInterval(() => {
+    const s = Math.floor((Date.now() - started) / 1000);
+    $('queueWait').textContent = (state.online > 1500 ? t().busy + ' ' : '') + t().waited(s);
+    if (s >= 15 && !anyone) { $('anyoneBtn').classList.remove('hidden'); $('queueWait').textContent = t().longWait; }
+  }, 1000);
+  send({ type: 'find', interests: anyone ? [] : [...state.interests],
+         chatLang: anyone ? 'any' : $('chatLang').value });
+}
+$('startBtn').onclick = () => startSearch(false);
+$('anyoneBtn').onclick = () => startSearch(true);
+$('cancelBtn').onclick = () => { send({ type: 'cancel' }); clearInterval(state.queueTimer); show('homeView'); };
+$('newChatBtn').onclick = () => startSearch(false);
+$('homeBtn').onclick = () => show('homeView');
+
+function addSystem(text) {
+  const d = document.createElement('div'); d.className = 'hint'; d.style.textAlign = 'center';
+  d.textContent = text; $('messages').appendChild(d); scrollMsgs();
+}
+function scrollMsgs() { const m = $('messages'); m.scrollTop = m.scrollHeight; }
+function addMessage(id, text, mine) {
+  const row = document.createElement('div');
+  row.className = 'msgRow ' + (mine ? 'me' : 'them'); row.dataset.id = id;
+  const bubble = document.createElement('div'); bubble.className = 'bubble'; bubble.textContent = text;
+  if (mine) { const tick = document.createElement('span'); tick.className = 'tick'; tick.textContent = '✓'; bubble.appendChild(tick); }
+  row.appendChild(bubble);
+  if (!mine) { // react only to partner messages, button appears on hover/tap
+    const rb = document.createElement('button'); rb.className = 'reactBtn'; rb.textContent = '😊';
+    rb.onclick = () => {
+      row.querySelector('.reactBar')?.remove();
+      const bar = document.createElement('span'); bar.className = 'reactBar';
+      REACTIONS.forEach(e => { const b = document.createElement('button'); b.textContent = e;
+        b.onclick = () => { setReaction(row, e); send({ type: 'reaction', id, emoji: e }); bar.remove(); };
+        bar.appendChild(b); });
+      row.appendChild(bar);
+    };
+    row.appendChild(rb);
+  }
+  $('messages').appendChild(row); scrollMsgs();
+  state.lastActivity = Date.now(); $('quietPrompt').classList.add('hidden');
+  return row;
+}
+function setReaction(row, emoji) {
+  if (!row) return;
+  let badge = row.querySelector('.reactionBadge');
+  if (!badge) { badge = document.createElement('span'); badge.className = 'reactionBadge';
+    row.querySelector('.bubble').appendChild(badge); }
+  badge.textContent = emoji;
+}
+
+// ---- icebreakers & emoji ----
+function iceLang() { const v = $('chatLang').value; return ICE[v] ? v : (state.uiLang === 'bn' ? 'bn' : 'en'); }
+function renderIcebreakers() {
+  const box = $('icebreakers'); box.innerHTML = '';
+  ICE[iceLang()].slice(0, 4).forEach(q => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'chip'; b.textContent = q;
+    b.onclick = () => { $('msgInput').value = q; $('msgInput').focus(); }; // fills box, editable — never auto-sends
+    box.appendChild(b);
+  });
+}
+$('iceBtn').onclick = () => { renderIcebreakers(); $('icebreakers').classList.toggle('hidden'); };
+EMOJIS.forEach(e => { const b = document.createElement('button'); b.type = 'button'; b.textContent = e;
+  b.onclick = () => { $('msgInput').value += e; $('emojiPicker').classList.add('hidden'); $('msgInput').focus(); };
+  $('emojiPicker').appendChild(b); });
+$('emojiBtn').onclick = () => $('emojiPicker').classList.toggle('hidden');
+
+// quiet prompt: only after 2.5 minutes of real silence, rotating questions
+setInterval(() => {
+  if ($('chatView').classList.contains('hidden')) return;
+  if (Date.now() - state.lastActivity < 150000) return;
+  const box = $('quietPrompt'); if (!box.classList.contains('hidden')) return;
+  const qs = ICE[iceLang()]; const q = qs[state.quietIdx++ % qs.length];
+  box.innerHTML = '';
+  const p = document.createElement('div'); p.textContent = `${t().quiet} ${q}`; box.appendChild(p);
+  const use = document.createElement('button'); use.className = 'chip'; use.textContent = q;
+  use.onclick = () => { $('msgInput').value = q; box.classList.add('hidden'); state.lastActivity = Date.now(); };
+  const dis = document.createElement('button'); dis.className = 'ghost'; dis.textContent = t().dismiss;
+  dis.onclick = () => { box.classList.add('hidden'); state.lastActivity = Date.now(); };
+  box.append(use, dis); box.classList.remove('hidden');
+}, 10000);
+
+// ---- composer ----
+$('composer').onsubmit = e => {
+  e.preventDefault();
+  const text = $('msgInput').value.trim(); if (!text) return;
+  const id = crypto.randomUUID();
+  addMessage(id, text, true);
+  send({ type: 'message', id, text });
+  $('msgInput').value = ''; $('emojiPicker').classList.add('hidden');
+  send({ type: 'typing', on: false });
+};
+let typingSent = false;
+$('msgInput').addEventListener('input', () => {
+  if (!typingSent) { send({ type: 'typing', on: true }); typingSent = true; }
+  clearTimeout(state.typingTimer);
+  state.typingTimer = setTimeout(() => { send({ type: 'typing', on: false }); typingSent = false; }, 1500);
+});
+
+// ---- chat controls ----
+function leave(kind) { state.endedByMe = true; send({ type: kind }); showEnded(t().youEnded); }
+$('nextBtn').onclick = () => confirmBox(t().confirmNext, () => { state.endedByMe = true; send({ type: 'next' }); startSearch(false); });
+$('endBtn').onclick = () => confirmBox(t().confirmEnd, () => leave('end'));
+$('reportBtn').onclick = () => confirmBox(t().confirmReport, () => leave('report'));
+$('blockBtn').onclick = () => confirmBox(t().confirmBlock, () => leave('block'));
+$('settingsBtn').onclick = () => $('settingsPanel').classList.toggle('hidden');
+
+function showEnded(title) {
+  clearInterval(state.queueTimer);
+  $('endedTitle').textContent = title; $('ratingAck').textContent = '';
+  document.querySelectorAll('#stars button').forEach(b => b.classList.remove('on'));
+  show('endedView'); startRematchCountdown();
+}
+function startRematchCountdown() {
+  let left = 45; clearInterval(state.rematchTimer);
+  const btn = $('rematchBtn'); btn.disabled = false; btn.textContent = t().rematch;
+  $('rematchInfo').textContent = t().rematchIn(left);
+  state.rematchTimer = setInterval(() => {
+    left--; if (left <= 0) { clearInterval(state.rematchTimer); btn.disabled = true;
+      $('rematchInfo').textContent = t().rematchGone; return; }
+    $('rematchInfo').textContent = btn.dataset.waiting ? t().rematchWait(left) : t().rematchIn(left);
+  }, 1000);
+}
+$('rematchBtn').onclick = () => { send({ type: 'rematch' }); $('rematchBtn').dataset.waiting = '1'; };
+for (let i = 1; i <= 5; i++) {
+  const b = document.createElement('button'); b.textContent = '★';
+  b.onclick = () => { document.querySelectorAll('#stars button').forEach((x, j) => x.classList.toggle('on', j < i));
+    send({ type: 'rating', stars: i }); };
+  $('stars').appendChild(b);
+}
+
+// ---- incoming ----
+function handle(m) {
+  switch (m.type) {
+    case 'welcome': $('myName').textContent = m.name; state.online = m.online; $('onlineCount').textContent = m.online; break;
+    case 'online': state.online = m.count; $('onlineCount').textContent = m.count; break;
+    case 'queue': $('queueInfo').textContent = t().queuePos(m.position, m.online); break;
+    case 'paired': {
+      clearInterval(state.queueTimer); clearInterval(state.rematchTimer);
+      delete $('rematchBtn').dataset.waiting;
+      state.partner = m.partnerName; state.lastActivity = Date.now();
+      $('partnerName').textContent = m.partnerName;
+      $('sharedInfo').textContent = m.shared && m.shared.length ? t().shared(m.shared.join(', ')) : '';
+      $('messages').innerHTML = ''; $('icebreakers').classList.remove('hidden');
+      renderIcebreakers(); show('chatView'); addSystem(t().connected(m.partnerName));
+      beep(); flashTitle(); $('msgInput').focus();
+      break;
+    }
+    case 'message':
+      addMessage(m.id, m.text, false); send({ type: 'seen', id: m.id }); beep(); flashTitle(); break;
+    case 'delivered': { const r = document.querySelector(`.msgRow[data-id="${m.id}"] .tick`);
+      if (r) r.textContent = '✓✓ ' + t().sent; break; }
+    case 'seen': { const r = document.querySelector(`.msgRow[data-id="${m.id}"] .tick`);
+      if (r) r.textContent = '✓✓ ' + t().seen; break; }
+    case 'typing': $('typingInfo').classList.toggle('hidden', !m.on); break;
+    case 'reaction': setReaction(document.querySelector(`.msgRow[data-id="${m.id}"]`), m.emoji); break;
+    case 'partner_left': if (!state.endedByMe) showEnded(t().partnerLeft); state.endedByMe = false; break;
+    case 'report_ack': toast(m.kind === 'block' ? t().blocked : t().reported); break;
+    case 'rematch_request': toast(t().rematchReq); $('rematchInfo').textContent = t().rematchReq; break;
+    case 'rematch_expired': clearInterval(state.rematchTimer);
+      $('rematchBtn').disabled = true; $('rematchInfo').textContent = t().rematchGone; break;
+    case 'rating_ack': $('ratingAck').textContent = t().thanksRating; break;
+    case 'error': if (m.code === 'rate') toast(t().rateLimit); break;
+  }
+}
+
+// ---- settings wiring (home + in-chat stay in sync, prefs remembered) ----
+$('uiLang').onchange = $('uiLang2').onchange = e => { state.uiLang = e.target.value; applyLang(); savePrefs(); };
+$('theme').onchange = $('theme2').onchange = e => { applyTheme(e.target.value); savePrefs(); };
+$('soundToggle').onchange = e => { $('soundToggle2').checked = e.target.checked; savePrefs(); };
+$('soundToggle2').onchange = e => { $('soundToggle').checked = e.target.checked; savePrefs(); };
+$('chatLang').onchange = () => { savePrefs(); renderIcebreakers(); };
+
+// init from saved prefs
+if (prefs.chatLang) $('chatLang').value = prefs.chatLang;
+if (prefs.sound === false) $('soundToggle').checked = $('soundToggle2').checked = false;
+if (state.interests.size) $('topicsBtn').click();
+applyTheme(prefs.theme || 'auto'); applyLang(); renderInterests(); connect();
