@@ -403,3 +403,5 @@ handle = function(m){
 };
 
 setInterval(()=>{ const a=$('myName'),b=$('profileName'); if(a&&b) b.textContent=a.textContent; },1000);
+
+$('profileBtn').onclick=()=>{ const b=$('profileBox'); b.open=!b.open; if(b.open){ renderFriends(); b.scrollIntoView({behavior:'smooth',block:'start'}); } };

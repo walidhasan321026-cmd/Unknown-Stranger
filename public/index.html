@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unknown Stranger — Anonymous Chat</title>
 <meta name="description" content="Chat anonymously with a stranger. No sign-up. Developed by Walid Hasan.">
-<link rel="stylesheet" href="style.css?v=13">
+<link rel="stylesheet" href="style.css?v=14">
 </head>
 <body>
 <header class="topbar">
   <div class="brand"><span class="logo" aria-hidden="true" style="width:34px;height:34px;background:linear-gradient(135deg,#0ea5a4,#f97316)"><svg width="24" height="24" viewBox="0 0 24 24" fill="none"><path d="M14 3h5a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2l-3 3v-3h0a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" fill="#fde68a"/><path d="M3 8a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H9l-4 4v-4H5a2 2 0 0 1-2-2V8Z" fill="#fff"/><circle cx="7.5" cy="11.5" r="1.2" fill="#0ea5a4"/><circle cx="11" cy="11.5" r="1.2" fill="#f97316"/><circle cx="14.5" cy="11.5" r="1.2" fill="#0ea5a4"/></svg></span>Unknown Stranger</div>
   <div class="credit">Developed by Walid Hasan</div>
   <div class="online"><span class="dot"></span><span id="onlineCount">–</span> <span data-i18n="online">online</span></div>
+  <button id="profileBtn" class="profileBtn">👤 Profile</button>
 </header>
 
 <main>
@@ -31,7 +32,7 @@
       <div id="interests" class="chips"></div>
     </div>
 
-    <details id="profileBox" open>
+    <details id="profileBox">
       <summary>👤 Profile</summary>
       <p class="you"><span data-i18n="youAre">You are</span> <strong id="profileName">…</strong></p>
     <div class="friendsCard">
@@ -147,6 +148,6 @@
 </div></div>
 <div id="toast" class="hidden"></div>
 <footer>Unknown Stranger · Developed by Walid Hasan</footer>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

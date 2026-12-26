@@ -118,3 +118,6 @@ body.inChat .online{font-size:12px}
 
 #profileBox{border:1px solid var(--border);border-radius:14px;padding:14px;margin:14px 0}
 #profileBox>summary{font-weight:700;font-size:17px;cursor:pointer}
+
+.profileBtn{border:1px solid var(--border);background:var(--bubble-them);color:var(--text);border-radius:999px;padding:7px 14px;font-weight:700;cursor:pointer}
+body.inChat .profileBtn{display:none}
