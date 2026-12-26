@@ -112,3 +112,6 @@ body.inChat .online{font-size:12px}
 #composer{padding:6px 0 2px;margin-top:4px}
 #msgInput{padding:10px 14px}
 @media(max-width:560px){.view{padding:12px}body.inChat .view{padding:8px 10px}}
+
+.friendsCard{border:1px solid var(--border);border-radius:14px;padding:14px;margin:14px 0;background:var(--bubble-them)}
+.friendsCard strong{display:block;margin-bottom:6px}
