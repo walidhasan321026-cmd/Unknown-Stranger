@@ -285,3 +285,79 @@ if (window.visualViewport) {
 window.addEventListener('resize', fitViewport);
 $('msgInput').addEventListener('focus', () => setTimeout(fitViewport, 300));
 fitViewport();
+
+// ---- audio call (WebRTC, both sides must agree) ----
+let pc = null, localStream = null, callState = 'idle', callTimer = null, callSecs = 0;
+const RTC_CFG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }] };
+function callBar(html) { const b = $('callBar'); if (!html) { b.classList.add('hidden'); b.innerHTML=''; return; } b.innerHTML = html; b.classList.remove('hidden'); }
+function fmtTime(s){ return Math.floor(s/60)+':'+String(s%60).padStart(2,'0'); }
+async function getMic() {
+  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  return localStream;
+}
+function makePC() {
+  pc = new RTCPeerConnection(RTC_CFG);
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.ontrack = e => { $('remoteAudio').srcObject = e.streams[0]; };
+  pc.onicecandidate = e => { if (e.candidate) send({ type:'rtc', data:{ kind:'ice', candidate:e.candidate } }); };
+  pc.onconnectionstatechange = () => { if (['failed','disconnected','closed'].includes(pc.connectionState) && callState==='in') endCall(false); };
+  return pc;
+}
+function inCallUI() {
+  callState='in'; callSecs=0; clearInterval(callTimer);
+  callTimer=setInterval(()=>{ callSecs++; const el=$('callTime'); if(el) el.textContent=fmtTime(callSecs); },1000);
+  callBar(`📞 <span data-x>${state.partner||''}</span> · <span id="callTime">0:00</span>
+    <button id="muteBtn" class="chip">🔇 Mute</button>
+    <button id="hangBtn" class="danger">End call</button>`);
+  $('muteBtn').onclick=()=>{ const t=localStream&&localStream.getAudioTracks()[0]; if(t){t.enabled=!t.enabled; $('muteBtn').textContent=t.enabled?'🔇 Mute':'🔊 Unmute';} };
+  $('hangBtn').onclick=()=>endCall(true);
+}
+function endCall(notify) {
+  if (notify) send({ type:'call_end' });
+  callState='idle'; clearInterval(callTimer); callBar('');
+  if (pc) { pc.close(); pc=null; }
+  if (localStream) { localStream.getTracks().forEach(t=>t.stop()); localStream=null; }
+  $('remoteAudio').srcObject=null;
+}
+$('callBtn').onclick = async () => {
+  if (callState!=='idle') return;
+  callState='calling';
+  callBar(`📞 Calling ${state.partner||''}… <button id="cancelCall" class="danger">Cancel</button>`);
+  $('cancelCall').onclick=()=>endCall(true);
+  send({ type:'call_request' });
+};
+async function handleCall(m) {
+  if (m.type==='call_request') {
+    if (callState!=='idle') { send({type:'call_decline'}); return; }
+    callState='ringing'; beep();
+    callBar(`📞 ${state.partner||''} is calling you
+      <button id="acceptCall" class="primary">Accept</button>
+      <button id="declineCall" class="danger">Decline</button>`);
+    $('declineCall').onclick=()=>{ send({type:'call_decline'}); callState='idle'; callBar(''); };
+    $('acceptCall').onclick=async()=>{
+      try { await getMic(); } catch { toast('Microphone permission needed for calls'); send({type:'call_decline'}); callState='idle'; callBar(''); return; }
+      makePC(); send({type:'call_accept'}); inCallUI();
+    };
+  } else if (m.type==='call_accept') {
+    try { await getMic(); } catch { toast('Microphone permission needed for calls'); endCall(true); return; }
+    makePC();
+    const offer = await pc.createOffer(); await pc.setLocalDescription(offer);
+    send({ type:'rtc', data:{ kind:'offer', sdp:offer } }); inCallUI();
+  } else if (m.type==='call_decline') { toast('Call declined'); endCall(false); }
+  else if (m.type==='call_end') { toast('Call ended'); endCall(false); }
+  else if (m.type==='rtc' && m.data) {
+    if (!pc) return;
+    if (m.data.kind==='offer') {
+      await pc.setRemoteDescription(m.data.sdp);
+      const ans = await pc.createAnswer(); await pc.setLocalDescription(ans);
+      send({ type:'rtc', data:{ kind:'answer', sdp:ans } });
+    } else if (m.data.kind==='answer') await pc.setRemoteDescription(m.data.sdp);
+    else if (m.data.kind==='ice') { try { await pc.addIceCandidate(m.data.candidate); } catch {} }
+  }
+}
+const _handle = handle;
+handle = function(m) {
+  if (['call_request','call_accept','call_decline','call_end','rtc'].includes(m.type)) { handleCall(m); return; }
+  if (['partner_left','partner_next'].includes(m.type) && callState!=='idle') endCall(false);
+  _handle(m);
+};

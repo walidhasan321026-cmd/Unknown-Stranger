@@ -187,6 +187,10 @@ wss.on('connection', (ws, req) => {
         if (p.rematch) { clearTimeout(c.rematchTimer); c.rematchWith = p.rematchWith = null; pair(c, p); }
         break;
       }
+      case 'call_request': case 'call_accept': case 'call_decline': case 'call_end': case 'rtc': {
+        const p = partner(); if (p) send(p, { type: m.type, data: m.data || null });
+        break;
+      }
       case 'rating': {
         const stars = Math.max(1, Math.min(5, Number(m.stars) || 0));
         if (stars) send(c, { type: 'rating_ack', stars });

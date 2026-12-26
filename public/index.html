@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Unknown Stranger — Anonymous Chat</title>
 <meta name="description" content="Chat anonymously with a stranger. No sign-up. Developed by Walid Hasan.">
-<link rel="stylesheet" href="style.css?v=9">
+<link rel="stylesheet" href="style.css?v=10">
 </head>
 <body>
 <header class="topbar">
@@ -89,6 +89,7 @@
         <div id="typingInfo" class="typing hidden" data-i18n="typing">typing…</div></div>
       <div class="headBtns">
         <button id="settingsBtn" class="iconBtn" title="Settings">⚙️</button>
+        <button id="callBtn" class="iconBtn" title="Audio call">📞</button>
         <button id="nextBtn" class="primary" data-i18n="next">⏭ Next</button>
         <button id="endBtn" class="endBtn" data-i18n="end">✕ End</button>
         <span class="safetyWrap">
@@ -108,7 +109,9 @@
       <label class="check"><input type="checkbox" id="soundToggle2" checked>
         <span data-i18n="sound">Sound on new message</span></label>
     </div>
+    <div id="callBar" class="hidden panel"></div>
     <div id="messages" aria-live="polite"></div>
+    <audio id="remoteAudio" autoplay></audio>
     <div id="emojiPicker" class="hidden panel"></div>
     <form id="composer">
       <button type="button" id="emojiBtn" title="Emoji">😊</button>
@@ -137,6 +140,6 @@
 </div></div>
 <div id="toast" class="hidden"></div>
 <footer>Unknown Stranger · Developed by Walid Hasan</footer>
-<script src="app.js?v=9"></script>
+<script src="app.js?v=10"></script>
 </body>
 </html>
