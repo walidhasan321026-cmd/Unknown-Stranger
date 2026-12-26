@@ -208,6 +208,8 @@ $('msgInput').addEventListener('input', () => {
 function leave(kind) { state.endedByMe = true; send({ type: kind }); showEnded(t().youEnded); }
 $('nextBtn').onclick = () => confirmBox(t().confirmNext, () => { state.endedByMe = true; send({ type: 'next' }); startSearch(false); });
 $('endBtn').onclick = () => confirmBox(t().confirmEnd, () => leave('end'));
+$('safetyBtn').onclick = (e) => { e.stopPropagation(); $('safetyMenu').classList.toggle('hidden'); };
+document.addEventListener('click', () => $('safetyMenu').classList.add('hidden'));
 $('reportBtn').onclick = () => confirmBox(t().confirmReport, () => leave('report'));
 $('blockBtn').onclick = () => confirmBox(t().confirmBlock, () => leave('block'));
 $('settingsBtn').onclick = () => $('settingsPanel').classList.toggle('hidden');
