@@ -47,6 +47,7 @@ function applyLang() {
 function applyTheme(v) { document.body.dataset.theme = v === 'auto' ? '' : v; $('theme').value = $('theme2').value = v; }
 function show(view) {
   ['homeView','queueView','chatView','endedView'].forEach(id => $(id).classList.toggle('hidden', id !== view));
+  document.body.classList.toggle('inChat', view === 'chatView'); if (window.fitViewport) fitViewport();
 }
 function toast(msg) { const el = $('toast'); el.textContent = msg; el.classList.remove('hidden');
   clearTimeout(el._t); el._t = setTimeout(() => el.classList.add('hidden'), 3200); }
@@ -272,7 +273,7 @@ if (state.interests.size) $('topicsBtn').click();
 applyTheme(prefs.theme || 'auto'); applyLang(); renderInterests(); connect();
 
 // Keep latest messages visible when the mobile keyboard opens/closes.
-function fitViewport() {
+window.fitViewport = function fitViewport() {
   const vv = window.visualViewport;
   if (vv) document.documentElement.style.setProperty('--vvh', vv.height + 'px');
   scrollMsgs();

@@ -94,3 +94,21 @@ main{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
 #messages{flex:1;min-height:0;overflow-y:auto}
 #composer{flex:none;position:static}
 footer{display:none}
+
+html,body{overscroll-behavior:none}
+body.inChat main{overflow:hidden}
+body.inChat .topbar{padding:6px 12px;gap:8px}
+body.inChat .brand{font-size:16px}
+body.inChat .logo{width:26px!important;height:26px!important}
+body.inChat .credit{font-size:11px;padding:3px 9px}
+body.inChat .online{font-size:12px}
+#chatView{padding:8px 10px}
+.chatHead{padding-bottom:6px;flex-wrap:nowrap;align-items:center}
+.chatHead strong{font-size:15px;white-space:nowrap}
+.headBtns{flex-wrap:nowrap}
+.headBtns button{padding:6px 10px;font-size:13px}
+#messages{padding:8px 2px;gap:6px;overscroll-behavior:contain}
+.bubble{padding:8px 12px}
+#composer{padding:6px 0 2px;margin-top:4px}
+#msgInput{padding:10px 14px}
+@media(max-width:560px){.view{padding:12px}body.inChat .view{padding:8px 10px}}
