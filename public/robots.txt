@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://unknown-stranger-1wyy.onrender.com/sitemap.xml
